@@ -7,17 +7,16 @@ ORDER BY track_count ASC
 FETCH FIRST 1 ROW WITH TIES;
 
 -- 2. Сколько треков у каждого исполнителя в среднем на один альбом?
-WITH artist_albums AS (
+SELECT ar.artist_id, ar.name,
+       ROUND(AVG(aa.track_count), 2) AS avg_tracks_per_album
+FROM artists AS ar
+LEFT JOIN (
     SELECT ta.artist_id, t.album_id, COUNT(*) AS track_count
     FROM track_artists AS ta
     JOIN tracks AS t ON t.track_id = ta.track_id
     WHERE t.album_id IS NOT NULL
     GROUP BY ta.artist_id, t.album_id
-)
-SELECT ar.artist_id, ar.name,
-       ROUND(AVG(aa.track_count), 2) AS avg_tracks_per_album
-FROM artists AS ar
-LEFT JOIN artist_albums AS aa ON aa.artist_id = ar.artist_id
+) AS aa ON aa.artist_id = ar.artist_id
 GROUP BY ar.artist_id, ar.name
 ORDER BY ar.artist_id;
 
@@ -37,6 +36,7 @@ GROUP BY ar.artist_id, ar.name
 ORDER BY avg_duration_seconds DESC NULLS LAST, ar.artist_id;
 
 -- 5. Для каждого выбранного исполнителя определите, сколько уникальных
+-- пользователей добавили хотя бы один его трек в свои плейлисты.
 SELECT ar.artist_id, ar.name,
        COUNT(DISTINCT p.user_id) AS user_count
 FROM artists AS ar
