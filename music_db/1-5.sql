@@ -24,7 +24,8 @@ ORDER BY ar.artist_id;
 -- 3. Сколько альбомов выпущено в текущем календарном году?
 SELECT COUNT(*) AS albums_this_year
 FROM albums
-WHERE EXTRACT(YEAR FROM release_date) = EXTRACT(YEAR FROM CURRENT_DATE);
+WHERE release_date >= '2026-01-01'
+  AND release_date < '2027-01-01';
 
 -- 4. Какова средняя продолжительность треков каждого исполнителя в секундах?
 SELECT ar.artist_id, ar.name,
